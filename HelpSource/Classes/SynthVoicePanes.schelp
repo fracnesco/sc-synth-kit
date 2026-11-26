@@ -1,0 +1,64 @@
+TITLE:: SynthVoicePanes
+summary:: what the display of a synth's window can draw
+categories:: Libraries>SynthKit
+related:: Classes/SynthVoiceWindow
+
+DESCRIPTION::
+The display of an link::Classes/SynthVoiceWindow:: is a row of panes, each drawn with Pen from the
+window's values. A panel file lists them as Events; every value in one may be a function of the
+knobs, code::{ |p| p[\sdgcut] }::, asked each time the display is drawn.
+
+TABLE::
+## code::\voices:: || oscillators as bars at their detune in cents: code::voices: [(ct:, level:, main:, shape: \saw \square \sine \noise, label:)]::, code::range::, code::stereo: [positions]::
+## code::\filter:: || a code::mode: \lp \hp \bp:: on log Hz: code::cut::, code::q::, code::open:: (where an envelope takes it, dashed), code::move:: (octaves either way), code::fund:: (the note's harmonics behind; nil: noise)
+## code::\env:: || levels in time: code::len::, code::curves: [(func: { |t| }, label:, colour:)]:: - the first filled, the others dashed
+## code::\pitch:: || the pitch in semitones in time: code::len::, code::func: { |t, p| }::, code::range: [lo, hi]::, code::zero::, code::more: [funcs]::
+## code::\fm:: || modulator and carrier and their sidebands: code::ratio::, code::index::, code::carrier::, code::carrierLabel::, code::reflect: true::, code::span::, code::extra::
+## code::\partials:: || what rings: code::list: [(hz:, level:, label:, colour:, fade:)]::, code::band: [lo, hi, level, label]::, code::lo::, code::hi::
+## code::\wave:: || cycles of a wave: code::func: { |phase, p, t| }::, code::ref::, code::cycles::, code::label::, code::refLabel::
+## code::\hits:: || hits in time: code::list: [(t:, level:, len:, pitch:)]::, code::pitched: true::, code::range::
+## code::\stops:: || a knob over named places: code::names::, code::pos::, code::glyph: { |u, pos, p| }::
+## code::\vowel:: || three formants: code::pos:: 0 to 4 (a e i o u)
+## code::\curve:: || a value across something: code::xs:: (labels), code::func: { |u, p| }:: (0..1), code::ref::, code::mark::
+::
+Every pane takes code::title::, code::readout:: (the line at its top right) and code::w:: (its share of the width).
+
+CLASSMETHODS::
+
+METHOD:: draw
+Draw one pane.
+ARGUMENT:: type
+ARGUMENT:: rect
+ARGUMENT:: pane
+the Event.
+ARGUMENT:: values
+the window's values.
+ARGUMENT:: colour
+the synth's colour.
+
+METHOD:: panes
+The drawing functions, an Event from type to function.
+
+METHOD:: types
+Their names.
+
+METHOD:: format
+A value as a person reads it: Hz to kHz, s to ms.
+ARGUMENT:: v
+ARGUMENT:: units
+code::"Hz"::, code::"s"::, or any.
+
+METHOD:: num
+A number rounded to step, whole numbers without code::.0::.
+ARGUMENT:: v
+ARGUMENT:: step
+
+METHOD:: noteName
+A frequency as Tidal names notes (c5 is midi 60).
+ARGUMENT:: freq
+
+METHOD:: fade
+METHOD:: gain
+METHOD:: handle
+METHOD:: boldFont
+Colours and a font the panes share.

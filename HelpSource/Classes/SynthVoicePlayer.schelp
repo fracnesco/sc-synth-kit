@@ -1,0 +1,80 @@
+TITLE:: SynthVoicePlayer
+summary:: what a voice's window plays through when the voice is on its own
+categories:: Libraries>SynthKit
+related:: Classes/SynthVoiceWindow, Classes/SynthVoice, Classes/SynthVoicePresets
+
+DESCRIPTION::
+A link::Classes/SynthVoiceWindow:: plays through a player. This one plays the voice's solo def on a server, into the
+output pair chosen in the window, keeps saved presets in link::Classes/SynthVoicePresets::, meters that output pair, and
+writes what is dialled as a line of SuperCollider. SuperDirtGUI has its own player, code::SDGVoicePlayer::, with the same
+messages. A player notifies code::\presets:: when its presets change.
+
+code::
+SynthVoiceWindow.open(SynthVoicePlayer(DMKick, s));    // what DMKick.gui does
+::
+
+The meter is a synth at the tail of the server's default group; the window's closing frees it.
+
+CLASSMETHODS::
+
+METHOD:: new
+ARGUMENT:: voice
+the voice class.
+ARGUMENT:: server
+
+INSTANCEMETHODS::
+
+METHOD:: voice
+METHOD:: server
+METHOD:: name
+METHOD:: title
+METHOD:: desc
+METHOD:: notes
+METHOD:: isDrum
+METHOD:: panel
+What the window asks of the voice.
+
+METHOD:: presetList
+METHOD:: presetNames
+METHOD:: presetValues
+ARGUMENT:: i
+METHOD:: hasOwnPresets
+METHOD:: savePreset
+ARGUMENT:: str
+ARGUMENT:: values
+METHOD:: removePreset
+ARGUMENT:: i
+METHOD:: restorePresets
+The presets: the class's, or this machine's list.
+
+METHOD:: outputs
+The output pairs the window offers.
+
+METHOD:: output
+The pair it plays into.
+
+METHOD:: play
+One note.
+ARGUMENT:: values
+the controls.
+ARGUMENT:: n
+ARGUMENT:: note
+ARGUMENT:: sustain
+RETURNS:: the link::Classes/Synth::
+
+METHOD:: codeLabel
+METHOD:: codeFor
+What is dialled, as code::DMKick.play((n: 1, ...))::.
+ARGUMENT:: n
+ARGUMENT:: note
+ARGUMENT:: sustain
+ARGUMENT:: changed
+
+METHOD:: edit
+Open the voice's class file.
+
+METHOD:: startMeter
+ARGUMENT:: func
+gets code::[peakL, rmsL, peakR, rmsR]::.
+METHOD:: stopMeter
+METHOD:: free

@@ -1,0 +1,11 @@
+(
+	name: "SynthKit",
+	summary: "synth voices as classes, playable with or without SuperDirt: SynthVoice (a def, its parameters and presets), a window to explore a voice and save presets, the panes it draws",
+	version: "0.1.0",
+	author: "Francesco Corvi",
+	url: "https://github.com/fracnesco/sc-synth-kit.git",
+	license: "MIT",
+	copyright: "Copyright (c) 2026 Francesco Corvi",
+	schelp: "HelpSource",
+	dependencies: []
+)

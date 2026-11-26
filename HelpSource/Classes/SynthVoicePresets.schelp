@@ -1,0 +1,45 @@
+TITLE:: SynthVoicePresets
+summary:: the presets of a voice played on its own, as changed in its window, kept on this machine
+categories:: Libraries>SynthKit
+related:: Classes/SynthVoice, Classes/SynthVoicePlayer
+
+DESCRIPTION::
+When you save or delete a preset in a voice's window (played on its own), the voice's whole new list is written to a file
+in link::#*folder::. From then on that list replaces the presets the voice's class gives, in every later session too.
+The file is plain SuperCollider, one preset a line, editable by hand. code::forget:: deletes it and the class's presets
+come back.
+
+SuperDirtGUI keeps the presets of what plays in SuperDirt itself (code::SDGSynthPresets::), in the same format.
+
+code::
+SynthVoicePresets.folder;
+SynthVoicePresets.read(\sdgkick);
+::
+
+CLASSMETHODS::
+
+METHOD:: folder
+Where the files are: code::Platform.userAppSupportDir +/+ "synth-voice-presets":: unless set.
+
+METHOD:: fileFor
+A voice's file.
+ARGUMENT:: voice
+the voice name.
+
+METHOD:: exists
+True while a voice has a list of its own.
+ARGUMENT:: voice
+
+METHOD:: read
+A voice's list, or nil.
+ARGUMENT:: voice
+
+METHOD:: write
+Write a voice's whole list.
+ARGUMENT:: voice
+ARGUMENT:: list
+an Array of Events with code::presetName::.
+
+METHOD:: forget
+Delete a voice's list.
+ARGUMENT:: voice

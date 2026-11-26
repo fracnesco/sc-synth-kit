@@ -1,0 +1,197 @@
+TITLE:: SynthVoiceWindow
+summary:: a synth voice in a window of its own, to explore it and make presets
+categories:: Libraries>SynthKit
+related:: Classes/SynthVoice, Classes/SynthVoicePlayer, Classes/SynthVoicePanes, Classes/SynthVoicePresets
+
+DESCRIPTION::
+A voice (link::Classes/SynthVoice::) opens a window of its own, to explore it and make new presets: code::DMKick.gui:: on its
+own, or window... on a synth's page in SuperDirtGUI. It plays through a player: link::Classes/SynthVoicePlayer:: (the voice's
+solo def on a server) or SuperDirtGUI's code::SDGVoicePlayer:: (code::\dirt:: events into an orbit). The same voice can have
+one window of each kind open at once.
+
+From the top down:
+LIST::
+## the preset browser (code::<::, the menu, code::>::), save as..., and code::...:: (back to the
+preset, delete it, its own presets again); the output or orbit the window plays into, copy code (Tidal in SuperDirt,
+SuperCollider on its own), edit file.
+## the display: what the knobs do, drawn from their values (a filter's curve, the pitch drop, the
+sidebands of an FM pair...). It is a model of the settings, not a measurement. Beside it the
+output's meter.
+## a keyboard for a pitched synth (c5 is Tidal's note 0; a click plays the key), or the presets
+as pads for a drum (a click loads and plays one).
+## four macros with the same names on every synth - brightness, timbre, time, movement - that
+move the sound around the preset: at the centre it is the preset. Then morph, a crossfade between
+two presets of the synth, and vary: random around the preset by an amount, and random preset.
+## the knobs, grouped by what they act on; a fold (more) holds the ones used rarely.
+## the hint bar, and the sound as a line of code: only what moved away from the preset. A click on
+it puts it on the clipboard.
+::
+
+Every knob plays on release, and space plays. A right click on a knob keeps it still when varying, puts it back to the
+preset, or lets you type a value. save as... keeps the knobs as a new preset through the player.
+
+What a window shows is the voice's panel, code::panels/<voice>.scd:: (link::#*panelFor::); a voice without one gets a window
+made from its parameters. The widgets are sc fx kit's (code::FxKnob::, code::FxChoice::, code::FxCard::...), looked up by name:
+without that quark link::#*isAvailable:: is false and there are no windows; the voices still play.
+
+code::
+DMKick.gui;                                    // on its own (sc-drum-machine)
+SynthVoiceWindow.all;                          // the open ones
+::
+
+CLASSMETHODS::
+
+METHOD:: open
+A player's window: made, or brought to the front if it is open. Run it on AppClock.
+ARGUMENT:: player
+a link::Classes/SynthVoicePlayer:: or SuperDirtGUI's code::SDGVoicePlayer::.
+RETURNS:: the window, or nil (no sc fx kit, no SynthDef: the post window says which).
+
+METHOD:: keyOf
+The key of a player's window in link::#*all:: - the player's kind and voice.
+ARGUMENT:: player
+
+METHOD:: all
+The open windows, an IdentityDictionary from link::#*keyOf:: to window.
+
+METHOD:: isAvailable
+True when sc fx kit's widgets are installed.
+
+METHOD:: panelFor
+What a voice's window shows: the player's panel (code::panels/<voice>.scd:: beside the voice's classes, or SuperDirtGUI's
+code::panels/::), else link::#*autoPanel::. The file answers an Event:
+code::
+(
+	colour: \gold,                 // \coral \rose \gold \aqua \orchid, or a Color
+	drum: true,                    // presets as pads, no keyboard, no sustain knob
+	key: 0,                        // the key lit on the keyboard
+	hint: "the hint bar at rest",
+	panes: [(type: \pitch, w: 1, ...)],     // SynthVoicePanes: values may be functions of the knobs p
+	macros: [(name: "brightness", text: "tone and click", targets: [[\sdgtone, 0.5], [\sdgclick, 0.4]])],
+	cards: [(title: "voice", coloured: true, knobs: [
+		(key: \sdgfreq, label: "tune", size: \big, spec: ControlSpec(30, 120, \exp, 0, 49.5, "Hz"), sub: "a caption", vary: false)
+	])],
+	fold: (title: "more", knobs: [...]),
+	links: (sdgdecay: [\sdgbend]),          // these follow the key in proportion
+	derive: { |v| (sdgratio: v[\sdgratio] + v[\ui_fine]) },   // controls made from \ui_ knobs
+	split: { |v| ... }                       // and back, when a preset is loaded
+)
+::
+A knob may also have code::box: \pct::, code::floor: "off"::, code::dec::, code::steps: [list]:: (a
+stepped knob over values), code::switch: [names], values: [values]::, code::text:: (its hint). Without
+code::spec::, the header's range makes one (link::Classes/SynthVoice#*specFor::). A macro's
+depth is in knob travel (0..1), added to the preset's position.
+ARGUMENT:: player
+
+METHOD:: autoPanel
+A window from the voice's parameters alone.
+ARGUMENT:: player
+
+METHOD:: colourOf
+A panel's colour as a Color.
+ARGUMENT:: c
+
+INSTANCEMETHODS::
+
+METHOD:: player
+METHOD:: name
+METHOD:: desc
+METHOD:: spec
+METHOD:: window
+The player, the voice, its link::Classes/SynthDesc::, its panel, the Window.
+
+METHOD:: values
+What the knobs say now, an Event of the synth's controls (and code::\ui_:: knobs).
+
+METHOD:: start
+What the preset gives: what vary, macros and the Tidal line measure from.
+
+METHOD:: n
+METHOD:: note
+METHOD:: orbit
+METHOD:: sustain
+The preset, the note (Tidal's), the output played into, the sustain.
+
+METHOD:: knobs
+A List of code::[key, widget, entry]::.
+
+METHOD:: loadPreset
+Preset i onto every knob.
+ARGUMENT:: i
+ARGUMENT:: play
+true plays it.
+
+METHOD:: setValue
+A knob's value, and what follows it (code::links::).
+ARGUMENT:: key
+ARGUMENT:: v
+
+METHOD:: setMacro
+A macro, -1 to 1.
+ARGUMENT:: i
+ARGUMENT:: pos
+
+METHOD:: setMorph
+Where the morph stands between presets a and b.
+ARGUMENT:: pos
+0 is a, 1 is b.
+ARGUMENT:: a
+ARGUMENT:: b
+
+METHOD:: vary
+Every knob not kept still and not code::vary: false:: somewhere within link::#-varyAmount:: of the preset, then play.
+
+METHOD:: varyAmount
+How far vary goes, in knob travel.
+
+METHOD:: randomPreset
+Another preset of the synth, at random, played.
+
+METHOD:: lock
+Keep a knob still when varying.
+ARGUMENT:: key
+ARGUMENT:: bool
+
+METHOD:: locked
+The knobs kept still.
+
+METHOD:: saveAs
+The knobs as a new preset under a name.
+ARGUMENT:: str
+RETURNS:: its n.
+
+METHOD:: deletePreset
+Take the preset shown out of the synth.
+
+METHOD:: filePresets
+Back to the voice's own presets.
+
+METHOD:: sendValues
+What an event sends: the controls, and what code::derive:: makes.
+ARGUMENT:: from
+values, by default the knobs'.
+
+METHOD:: play
+Play it.
+
+METHOD:: code
+The sound as a line of code (the player's): the preset, the note, and the controls moved away from it.
+
+METHOD:: copyCode
+link::#-code:: on the clipboard.
+
+METHOD:: edited
+True once something moved since the preset was loaded.
+
+METHOD:: macroPos
+METHOD:: morphPos
+The macros' and the morph's positions.
+
+METHOD:: presetNames
+The synth's presets.
+
+METHOD:: colour
+METHOD:: isOpen
+METHOD:: front
+METHOD:: close
+METHOD:: update

@@ -1,0 +1,147 @@
+TITLE:: SynthVoice
+summary:: a synth voice as a class - its SynthDef, its parameters, its presets - playable with or without SuperDirt
+categories:: Libraries>SynthKit
+related:: Classes/SynthVoiceWindow, Classes/SynthVoicePlayer, Classes/SynthVoicePresets, Classes/DrumMachine
+
+DESCRIPTION::
+A voice is a subclass of SynthVoice. It says what its SynthDef is, what each parameter means and how far it goes,
+and which presets it has. From that one description it builds two SynthDefs:
+
+LIST::
+## link::#*soloDef:: - the voice on its own, for a plain code::Synth::, a code::Pbind:: or the voice's window: stereo out,
+code::amp::, code::pan:: 0 to 1, code::freq::, code::sustain::.
+## link::#*dirtDef:: - the voice as SuperDirt plays it, under its Tidal name, through SuperDirt's code::DirtPan:: over the
+orbit's channels. SuperDirtGUI's code::synths/:: files use it, so Tidal hears exactly what it heard before the voice
+became a class.
+::
+
+The solo def plays at the level SuperDirt gives a voice at gain 1: SuperDirt's 0.4, then the pan. code::amp:: 1 is
+Tidal's gain 1. Note 0 is c5, 261.63 Hz, as in Tidal.
+
+code::
+DMKick.add(s);                         // the solo def on a server (sc-drum-machine's kick)
+DMKick.play((n: 1, note: -2));         // preset 1, two semitones down
+DMKick.presetNames;
+::
+
+A voice that frees itself does so in its own envelope (code::doneAction: 2::); SuperDirt also frees the event's group at
+the end of sustain. Saved presets of a voice played on its own are kept by link::Classes/SynthVoicePresets::.
+
+subsection:: Writing a voice
+
+code::
+// a voice is a class file: copy one of sc-drum-machine's and change it
+// MyBlip : SynthVoice {
+//     *voiceName { ^\myblip }
+//     *description { ^"a short sine blip" }
+//     *params { ^[(name: \myblippitch, range: "100 to 4000 Hz", text: "its pitch")] }
+//     *presets { ^[(presetName: "low", myblippitch: 300), (presetName: "high", myblippitch: 2000)] }
+//     *graph { |output|
+//         ^{ |out, sustain = 0.3, pan = 0.5, freq = 261.6256, accelerate = 0, myblippitch = 800|
+//             var env = EnvGen.ar(Env.perc(0.001, sustain), doneAction: 2);
+//             output.(out, SinOsc.ar(myblippitch * freq / 261.6256) * env, pan, nil);
+//         }
+//     }
+// }
+::
+The function code::graph:: answers is the SynthDef function itself. Its last line hands three things to code::output::: the
+signal, the pan, and an envelope to multiply it by (or nil). code::output:: is what makes it a solo or a SuperDirt def.
+
+CLASSMETHODS::
+
+METHOD:: voiceName
+The voice's Tidal word (a Symbol), the name of its SuperDirt def. Subclasses answer it.
+
+METHOD:: description
+One paragraph: what the voice is.
+
+METHOD:: params
+Its parameters: an Array of code::(name:, range:, text:):: Events. code::range:: is read like a header's, code::"30 to 120 Hz"::
+(link::#*specFor::).
+
+METHOD:: presets
+Its presets: an Array of Events, each a code::presetName:: and control values.
+
+METHOD:: isDrum
+True when a note lasts as long as the voice rings (SuperDirt's code::useSynthDefSustain::).
+
+METHOD:: graph
+The SynthDef function, given an output function.
+ARGUMENT:: output
+code::{ |out, sig, pan, env| }::, called on the function's last line.
+
+METHOD:: all
+Every voice compiled, sorted by name.
+
+METHOD:: named
+The voice of a Tidal word, or nil.
+ARGUMENT:: name
+
+METHOD:: soloName
+The solo def's name: the voice name with code::_solo::.
+
+METHOD:: soloDef
+The voice on its own.
+RETURNS:: a link::Classes/SynthDef::
+
+METHOD:: dirtDef
+The voice as SuperDirt plays it; needs SuperDirt's code::DirtPan:: compiled.
+ARGUMENT:: numChannels
+the orbits' channels, code::~dirt.numChannels::.
+RETURNS:: a link::Classes/SynthDef::
+
+METHOD:: add
+Add the solo def, and sync if a server is given.
+ARGUMENT:: server
+
+METHOD:: play
+One note of the solo def.
+ARGUMENT:: event
+code::(n:, note:, sustain:, amp:, pan:, out:):: and any control; n picks a preset, the controls given win over it.
+ARGUMENT:: target
+ARGUMENT:: server
+RETURNS:: the link::Classes/Synth::
+
+METHOD:: args
+What play sends, as pairs.
+ARGUMENT:: event
+
+METHOD:: presetValues
+Preset n's controls, an Event.
+ARGUMENT:: n
+
+METHOD:: presetNames
+The presets' names.
+
+METHOD:: dirtPreset
+What SuperDirt's sound library holds for a preset: the instrument and code::note: 0:: in front.
+ARGUMENT:: preset
+
+METHOD:: panelFile
+Where its window's panel is: code::panels/<voiceName>.scd:: beside the repository's code::classes/::.
+
+METHOD:: gui
+Its window, through a link::Classes/SynthVoicePlayer::. Needs sc-fx-kit.
+ARGUMENT:: server
+RETURNS:: the link::Classes/SynthVoiceWindow::, or nil
+
+METHOD:: notes
+Its description and parameters, as a window reads them.
+
+METHOD:: controlDefault
+A control's default in a SynthDesc, or nil.
+ARGUMENT:: desc
+ARGUMENT:: key
+
+METHOD:: specFor
+A knob's spec from a range text: exponential where the top is twenty times the bottom or more.
+ARGUMENT:: range
+ARGUMENT:: default
+
+METHOD:: codeNumber
+A number for code, a negative one in brackets.
+ARGUMENT:: v
+
+METHOD:: clipboardCommand
+A shell command that puts text on the clipboard, or nil.
+ARGUMENT:: text
