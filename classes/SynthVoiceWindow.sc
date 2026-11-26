@@ -166,7 +166,10 @@ SynthVoiceWindow {
 		macroPos = macroPos.collect { 0 };
 		morphPos = 0;
 		defSustain = SynthVoice.controlDefault(desc, \sustain);
-		startSustain = if(player.isDrum and: { defSustain.isNumber }) { defSustain.clip(0.05, 8) } { 1 };
+		startSustain = case
+			{ player.isDrum and: { defSustain.isNumber } } { defSustain.clip(0.05, 8) }
+			{ player.respondsTo(\presetLength) and: { player.presetLength(n).isNumber } } { player.presetLength(n).clip(0.05, 8) }
+			{ 1 };
 		sustain = startSustain;
 		edited = false;
 		if(this.isOpen) { this.prShowValues; this.prShowPresets };
@@ -469,9 +472,16 @@ SynthVoiceWindow {
 				stretch: (c[\knobs] ? []).size * 10 + 6]
 		};
 		spec[\fold] !? { |f|
-			var hs = (f[\knobs] ? []).collect { |e| this.prWidget(kit, e, col) };
-			foldView = View().layout_(HLayout(*(hs ++ [nil])).margins_(0).spacing_(6)).visible_(false);
+			// the fold's knobs are made the first time it opens: Qt counts hidden views in the window's width
+			var built = false;
+			foldView = View().layout_(HLayout().margins_(0).spacing_(6)).visible_(false);
 			foldButton = kit[\button].new((f[\title] ? "more") ++ "  >", {
+				if(built.not) {
+					built = true;
+					(f[\knobs] ? []).do { |e| foldView.layout.add(this.prWidget(kit, e, col)) };
+					foldView.layout.add(nil);
+					this.prShowValues;
+				};
 				foldView.visible = foldView.visible.not;
 				foldButton.string = (f[\title] ? "more") ++ if(foldView.visible) { "  <" } { "  >" };
 			}, 84);
@@ -512,7 +522,7 @@ SynthVoiceWindow {
 			e[\dec] !? { |d| w.dec = d };
 			e[\floor] !? { |f| w.floorText = f };
 			if(e[\steps].notNil) {
-				w.stepNames = e[\steps].collect { |x| x.asString };
+				w.stepNames = e[\names] ?? { e[\steps].collect { |x| x.asString } };
 				w.action = { |k| this.setValue(key, e[\steps][k.mapped.round.asInteger]) };
 			} {
 				w.action = { |k| this.setValue(key, k.mapped) };

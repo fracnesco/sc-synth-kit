@@ -78,7 +78,7 @@ code::
 )
 ::
 A knob may also have code::box: \pct::, code::floor: "off"::, code::dec::, code::steps: [list]:: (a
-stepped knob over values), code::switch: [names], values: [values]::, code::text:: (its hint). Without
+stepped knob over values; code::names:: shows words in place of the numbers), code::switch: [names], values: [values]::, code::text:: (its hint). Without
 code::spec::, the header's range makes one (link::Classes/SynthVoice#*specFor::). A macro's
 depth is in knob travel (0..1), added to the preset's position.
 ARGUMENT:: player
