@@ -78,3 +78,7 @@ ARGUMENT:: func
 gets code::[peakL, rmsL, peakR, rmsR]::.
 METHOD:: stopMeter
 METHOD:: free
+
+METHOD:: presetLength
+How long preset i's note lasts when nothing says otherwise: a ringing preset's code::unitDuration::, or nil.
+ARGUMENT:: i

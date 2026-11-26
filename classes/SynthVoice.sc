@@ -76,7 +76,7 @@ SynthVoice {
 	*presetValues { |n = 0|
 		var p = this.presets[n ? 0] ? ();
 		var out = ();
-		p.keysValuesDo { |key, v| if(key != \presetName and: { v.isNumber }) { out[key] = v } };
+		p.keysValuesDo { |key, v| if(#[\presetName, \unitDuration].includes(key).not and: { v.isNumber }) { out[key] = v } };
 		^out
 	}
 
@@ -88,6 +88,8 @@ SynthVoice {
 	// the solo def's arguments for (n:, note:, sustain:, amp:, pan:, out:, and any control)
 	*args { |event|
 		var e = (event ? ()).copy, args = (freq: 261.6256 * (e[\note] ? 0).midiratio);
+		// a preset that rings out (unitDuration) lasts that long unless the event says
+		(this.presets[e[\n] ? 0] ? ())[\unitDuration] !? { |len| args[\sustain] = len };
 		this.presetValues(e[\n] ? 0).keysValuesDo { |k, v| args[k] = v };
 		e.keysValuesDo { |k, v| if(#[\n, \note].includes(k).not and: { v.isNumber }) { args[k] = v } };
 		^args.asPairs

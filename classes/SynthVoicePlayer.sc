@@ -41,9 +41,12 @@ SynthVoicePlayer {
 
 	presetValues { |i|
 		var p = this.presetList[i ? 0] ? (), out = ();
-		p.keysValuesDo { |key, v| if(key != \presetName and: { v.isNumber }) { out[key] = v } };
+		p.keysValuesDo { |key, v| if(#[\presetName, \unitDuration].includes(key).not and: { v.isNumber }) { out[key] = v } };
 		^out
 	}
+
+	// how long preset i's note lasts when nothing says otherwise: a ringing preset's unitDuration, or nil
+	presetLength { |i| ^(this.presetList[i ? 0] ? ())[\unitDuration] }
 
 	hasOwnPresets { ^SynthVoicePresets.exists(this.name) }
 
